@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#8b092f">
+  <title>PROJECT MAFIA 19 | A Special Surprise</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&family=Poppins:wght@400;500;600&family=Great+Vibes&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<audio id="bgMusic" src="birthday-song.mp3" loop preload="auto"></audio>
+<canvas id="particles"></canvas>
+
+<section class="screen" id="intro">
+  <div class="eyebrow">A SPECIAL MOMENT</div>
+  <div id="number">3</div>
+  <div class="eyebrow">SOMETHING BEAUTIFUL IS WAITING</div>
+  <div id="wait">Piyari Mafia, thora wait karo... ❤️</div>
+</section>
+
+<header id="main">
+  <h1>Madam G ❤️</h1>
+  <p>IN MAIN 12 BALLOONS KO POP KARO 🎈</p>
+</header>
+
+<canvas id="balloonCanvas"></canvas>
+
+<div id="progress">
+  <div id="counter">0 / 12 COMPLETED</div>
+  <div class="track"><div id="bar"></div></div>
+  <div id="hint">Har balloon mein ek choti si khushi chupi hai ✨</div>
+</div>
+
+<section class="screen hidden" id="finish">
+  <div class="symbol">❤️</div>
+  <h2>Mashallah!</h2>
+  <div class="message">Apne to kar lia hyee meri jan ❤️</div>
+  <button id="continue">CONTINUE ✨</button>
+</section>
+
+<!-- MEMORY MATCH GAME -->
+<section class="screen hidden" id="memoryScreen">
+  <div class="memory-heading">
+    <h2>Ab ek chota sa test! 🧠</h2>
+    <p>Mafia, ye memory game complete karo ❤️</p>
+  </div>
+
+  <div id="memoryGrid"></div>
+
+  <div id="memoryStatus">0 / 6 MATCHED</div>
+  <div id="memoryHint">Cards ko click karke jodi milao ✨</div>
+
+  <div id="memoryResult">
+    <div class="big">🎉💗🎉</div>
+    <h2>Mashallah!</h2>
+    <p>Aapne sab jodi mila li! ❤️<br>Ab aagay chalo...</p>
+    <button id="memoryContinue">CONTINUE ✨</button>
+  </div>
+</section>
+
+<!-- LOVE CATCHER GAME -->
+<section class="screen hidden" id="loveScreen">
+  <div class="love-heading">
+    <h2>Ab pyaar ka khel! 💗</h2>
+    <p>Mafia, dil pakdo aur hearts catch karo ❤️</p>
+  </div>
+
+  <canvas id="loveCanvas"></canvas>
+
+  <div id="loveHud">
+    <div id="loveScore">0 / 15 HEARTS</div>
+    <div id="loveLives">❤️❤️❤️</div>
+  </div>
+
+  <div id="loveHint">Hearts ko basket se pakdo ✨</div>
+
+  <div id="loveResult">
+    <div class="big">💗🎉💗</div>
+    <h2>Mashallah!</h2>
+    <p>Aapne sab hearts catch kar liye! ❤️<br>Ab aagay chalo...</p>
+    <button id="loveContinue">CONTINUE ✨</button>
+  </div>
+</section>
+
+<!-- FIRST LETTER -->
+<section class="screen hidden scrollScreen" id="letterScreen">
+  <div class="letter-wrap">
+    <div class="letter-title">A LITTLE LETTER FOR YOU</div>
+    <div class="letter-subtitle">Something from my heart...</div>
+
+    <div class="envelope-scene">
+      <div class="envelope" id="envelope">
+        <div class="envelope-back"></div>
+        <div class="envelope-paper">
+          For Mafia ❤️
+          <div class="paper-heart">♥</div>
+        </div>
+        <div class="envelope-front"></div>
+        <div class="envelope-flap"></div>
+        <div class="envelope-seal">♥</div>
+      </div>
+    </div>
+
+    <p class="envelope-hint" id="envelopeHint">
+      Madam G, apna letter open karo 💌
+    </p>
+
+    <article class="letter-paper" id="letterPaper">
+      <div class="letter-topline">A LITTLE NOTE FROM FARAZ</div>
+      <div class="letter-flower">🌷</div>
+      <h2>Meri Mafia, ❤️</h2>
+      <p id="letterText"></p>
+      <div class="signature" id="letterSignature">
+        <span>Apka piyara Faraz...</span>
+        <span class="signature-heart">❤️</span>
+      </div>
+      <div class="letter-bottom">MADE WITH LOVE • FOR MAFIA</div>
+      <button id="letterContinue">CONTINUE ✨</button>
+    </article>
+  </div>
+</section>
+
+<!-- CAKE -->
+<section class="screen hidden" id="cakeScreen">
+  <div class="cake-heading">
+    <h2>Ab cake ki bari! 🎂</h2>
+    <p>Meri jaan, is cake ko katooooo! ❤️</p>
+  </div>
+
+  <canvas id="cakeCanvas"></canvas>
+  <div id="knife">🔪</div>
+
+  <div class="cake-instruction" id="cakeInstruction">
+    Cake par finger rakho aur doosri side tak swipe karo ✨
+  </div>
+
+  <div id="cakeResult">
+    <div class="big">🎉🎂🎉</div>
+    <h2>HAPPY BIRTHDAY MAFIA!</h2>
+    <p>Meri jaan ab 19 years ki ho gayi! ❤️<br>Allah tumhein hamesha khush rakhe.</p>
+    <button id="cakeContinue">CONTINUE ✨</button>
+  </div>
+</section>
+
+<!-- ENDING -->
+<section class="screen hidden scrollScreen" id="endingScreen">
+  <div class="ending-wrap">
+    <div class="ending-stars">✦ ✧ ✦</div>
+    <div class="symbol">💗</div>
+    <h2>One Last Letter...</h2>
+    <p class="ending-subtitle">Bas ek aakhri baat, meri Mafia ❤️</p>
+
+    <div class="ending-letter-area">
+      <div class="letter-title">OPEN YOUR LAST SURPRISE</div>
+
+      <div class="envelope-scene">
+        <div class="envelope" id="endingEnvelope">
+          <div class="envelope-back"></div>
+          <div class="envelope-paper">
+            Just For You
+            <div class="paper-heart">❤️</div>
+          </div>
+          <div class="envelope-front"></div>
+          <div class="envelope-flap"></div>
+          <div class="envelope-seal">♥</div>
+        </div>
+      </div>
+
+      <p class="envelope-hint" id="endingEnvelopeHint">
+        Madam G, ye aakhri letter bhi kholo 💌
+      </p>
+
+      <article class="letter-paper" id="endingLetterPaper">
+        <div class="letter-topline">A MESSAGE FROM THE HEART</div>
+        <div class="letter-flower">❤️</div>
+        <h2>Meri Mafia, ❤️</h2>
+        <p id="endingLetterText"></p>
+        <div class="signature" id="endingLetterSignature">
+          <span>Apka piyara Faraz...</span>
+          <span class="signature-heart">💗</span>
+        </div>
+        <div class="letter-bottom">WITH LOVE • FARAZ</div>
+        <button id="endingContinue">THE END ✨</button>
+      </article>
+    </div>
+  </div>
+</section>
+
+<script src="script.js"></script>
+</body>
+</html>
