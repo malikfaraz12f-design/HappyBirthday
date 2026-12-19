@@ -2,18 +2,50 @@
 
 const $ = id => document.getElementById(id);
 
-/* MUSIC */
+/* ============================================
+   MUSIC — FIXED FOR GITHUB PAGES / MOBILE
+   ============================================ */
 const music = $("bgMusic");
 let musicStarted = false;
 
 function startMusic() {
   if (musicStarted) return;
-  musicStarted = true;
+  if (!music) return;
+
   music.volume = 0.35;
-  music.play().catch(() => musicStarted = false);
+
+  const playPromise = music.play();
+
+  if (playPromise !== undefined) {
+    playPromise
+      .then(() => {
+        musicStarted = true;
+      })
+      .catch(() => {
+        musicStarted = false;
+        // retry on next tap
+        document.addEventListener("pointerdown", startMusic, { once: true });
+        document.addEventListener("touchstart", startMusic, { once: true, passive: true });
+      });
+  } else {
+    musicStarted = true;
+  }
 }
 
 document.addEventListener("pointerdown", startMusic, { once: true });
+document.addEventListener("touchstart", startMusic, { once: true, passive: true });
+document.addEventListener("click", startMusic, { once: true });
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && !musicStarted && music && music.paused) {
+    startMusic();
+  }
+});
+
+/* Also try to preload music */
+if (music) {
+  music.load();
+}
 
 /* FIRST LETTER */
 const firstLetter = `Meri Mafia, ❤️
@@ -78,15 +110,16 @@ function confettiBurst(amount = 70) {
 
 /* PARTICLES */
 const particleCanvas = $("particles");
-const particleCtx = particleCanvas.getContext("2d");
+const particleCtx = particleCanvas.getContext("2d", { alpha: true });
 let particles = [];
+let particleFrame = 0;
 
 function resizeParticles() {
   particleCanvas.width = innerWidth * devicePixelRatio;
   particleCanvas.height = innerHeight * devicePixelRatio;
   particleCtx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
 
-  particles = Array.from({ length: 55 }, () => ({
+  particles = Array.from({ length: 40 }, () => ({
     x: Math.random() * innerWidth,
     y: Math.random() * innerHeight,
     r: Math.random() * 2 + 0.5,
@@ -96,21 +129,27 @@ function resizeParticles() {
 }
 
 function animateParticles() {
-  particleCtx.clearRect(0, 0, innerWidth, innerHeight);
+  particleFrame++;
 
-  particles.forEach(p => {
-    p.y -= p.speed;
+  /* draw every 2nd frame for smoothness */
+  if (particleFrame % 2 === 0) {
+    particleCtx.clearRect(0, 0, innerWidth, innerHeight);
 
-    if (p.y < -5) {
-      p.y = innerHeight + 5;
-      p.x = Math.random() * innerWidth;
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      p.y -= p.speed;
+
+      if (p.y < -5) {
+        p.y = innerHeight + 5;
+        p.x = Math.random() * innerWidth;
+      }
+
+      particleCtx.beginPath();
+      particleCtx.fillStyle = `rgba(255,220,235,${p.alpha})`;
+      particleCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      particleCtx.fill();
     }
-
-    particleCtx.beginPath();
-    particleCtx.fillStyle = `rgba(255,220,235,${p.alpha})`;
-    particleCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-    particleCtx.fill();
-  });
+  }
 
   requestAnimationFrame(animateParticles);
 }
@@ -165,14 +204,15 @@ function fireworks() {
 }
 
 /* ============================================
-   BALLOON GAME
+   BALLOON GAME — OPTIMIZED FOR MOBILE
    ============================================ */
 const balloonCanvas = $("balloonCanvas");
-const balloonCtx = balloonCanvas.getContext("2d");
+const balloonCtx = balloonCanvas.getContext("2d", { alpha: true });
 
 let balloons = [];
 let popped = 0;
 let gameStarted = false;
+let balloonFrame = 0;
 
 const balloonColors = [
   "#ffb5ca", "#ffffff", "#e94b73",
@@ -208,71 +248,68 @@ function createBalloons() {
 function drawBalloon(b) {
   if (b.popped) return;
 
-  balloonCtx.save();
-  balloonCtx.translate(b.x, b.y);
+  const r = b.radius;
 
+  /* body */
   balloonCtx.beginPath();
-  balloonCtx.ellipse(0, 0, b.radius * 0.78, b.radius, 0, 0, Math.PI * 2);
-  balloonCtx.fillStyle = b.color;
-  balloonCtx.shadowColor = "#0006";
-  balloonCtx.shadowBlur = 12;
-  balloonCtx.fill();
-
-  balloonCtx.shadowBlur = 0;
-
-  balloonCtx.beginPath();
-  balloonCtx.ellipse(
-    -b.radius * 0.25,
-    -b.radius * 0.3,
-    b.radius * 0.13,
-    b.radius * 0.27,
-    -0.5,
-    0,
-    Math.PI * 2
-  );
-  balloonCtx.fillStyle = "#ffffff99";
-  balloonCtx.fill();
-
-  balloonCtx.beginPath();
-  balloonCtx.moveTo(-5, b.radius * 0.9);
-  balloonCtx.lineTo(0, b.radius * 1.12);
-  balloonCtx.lineTo(5, b.radius * 0.9);
+  balloonCtx.ellipse(b.x, b.y, r * 0.78, r, 0, 0, Math.PI * 2);
   balloonCtx.fillStyle = b.color;
   balloonCtx.fill();
 
+  /* highlight */
   balloonCtx.beginPath();
-  balloonCtx.moveTo(0, b.radius * 1.1);
-  balloonCtx.quadraticCurveTo(10, b.radius * 1.5, 0, b.radius * 2.1);
-  balloonCtx.strokeStyle = "#fff8";
-  balloonCtx.lineWidth = 1.2;
+  balloonCtx.ellipse(b.x - r * 0.25, b.y - r * 0.3, r * 0.13, r * 0.27, -0.5, 0, Math.PI * 2);
+  balloonCtx.fillStyle = "rgba(255,255,255,0.55)";
+  balloonCtx.fill();
+
+  /* knot */
+  balloonCtx.beginPath();
+  balloonCtx.moveTo(b.x - 5, b.y + r * 0.9);
+  balloonCtx.lineTo(b.x, b.y + r * 1.12);
+  balloonCtx.lineTo(b.x + 5, b.y + r * 0.9);
+  balloonCtx.fillStyle = b.color;
+  balloonCtx.fill();
+
+  /* string */
+  balloonCtx.beginPath();
+  balloonCtx.moveTo(b.x, b.y + r * 1.1);
+  balloonCtx.quadraticCurveTo(b.x + 10, b.y + r * 1.5, b.x, b.y + r * 2.1);
+  balloonCtx.strokeStyle = "rgba(255,255,255,0.5)";
+  balloonCtx.lineWidth = 1;
   balloonCtx.stroke();
-
-  balloonCtx.restore();
 }
 
 function drawBalloons() {
   balloonCtx.clearRect(0, 0, innerWidth, innerHeight);
-  balloons.forEach(drawBalloon);
+  for (let i = 0; i < balloons.length; i++) {
+    drawBalloon(balloons[i]);
+  }
 }
 
 function animateBalloons() {
   if (gameStarted) {
-    balloons.forEach(b => {
-      if (b.popped) return;
+    balloonFrame++;
 
-      b.y -= b.speed;
-      b.phase += 0.025;
-      b.x += Math.sin(b.phase) * 0.45;
+    /* update every 2nd frame — mobile pe smooth */
+    if (balloonFrame % 2 === 0) {
+      for (let i = 0; i < balloons.length; i++) {
+        const b = balloons[i];
+        if (b.popped) continue;
 
-      if (b.y < -b.radius * 2.2) {
-        b.y = innerHeight + b.radius * 2;
-        b.x = 35 + Math.random() * (innerWidth - 70);
+        b.y -= b.speed;
+        b.phase += 0.025;
+        b.x += Math.sin(b.phase) * 0.45;
+
+        if (b.y < -b.radius * 2.2) {
+          b.y = innerHeight + b.radius * 2;
+          b.x = 35 + Math.random() * (innerWidth - 70);
+        }
+
+        b.x = Math.max(b.radius, Math.min(innerWidth - b.radius, b.x));
       }
 
-      b.x = Math.max(b.radius, Math.min(innerWidth - b.radius, b.x));
-    });
-
-    drawBalloons();
+      drawBalloons();
+    }
   }
 
   requestAnimationFrame(animateBalloons);
@@ -323,6 +360,7 @@ balloonCanvas.addEventListener("pointerdown", popBalloon);
 
 function startBalloonGame() {
   popped = 0;
+  balloonFrame = 0;
   $("counter").textContent = "0 / 12 COMPLETED";
   $("bar").style.width = "0%";
 
@@ -453,7 +491,7 @@ function flipCard(card) {
    LOVE CATCHER GAME
    ============================================ */
 const loveCanvas = $("loveCanvas");
-const loveCtx = loveCanvas.getContext("2d");
+const loveCtx = loveCanvas.getContext("2d", { alpha: true });
 
 let loveHearts = [];
 let loveParticles = [];
@@ -465,7 +503,7 @@ let loveBasketWidth = 90;
 let loveBasketHeight = 26;
 let loveLastTime = 0;
 let loveSpawnTimer = 0;
-let loveSpawnInterval = 750;   // ms
+let loveSpawnInterval = 750;
 let loveAnimationId = null;
 
 function resizeLove() {
@@ -483,12 +521,8 @@ function drawLoveHeart(ctx, x, y, size, color) {
   ctx.bezierCurveTo(size * 0.6, -size * 1.1, size, -size * 0.4, 0, size * 0.3);
   ctx.closePath();
   ctx.fillStyle = color;
-  ctx.shadowColor = "rgba(255, 80, 130, 0.5)";
-  ctx.shadowBlur = 14;
   ctx.fill();
-  ctx.shadowBlur = 0;
 
-  // highlight
   ctx.beginPath();
   ctx.ellipse(-size * 0.3, -size * 0.5, size * 0.18, size * 0.28, -0.5, 0, Math.PI * 2);
   ctx.fillStyle = "rgba(255,255,255,0.55)";
@@ -499,7 +533,6 @@ function drawLoveHeart(ctx, x, y, size, color) {
 
 function drawBasket(ctx, cx, y, w, h) {
   ctx.save();
-  // basket body (rounded bowl)
   ctx.beginPath();
   ctx.moveTo(cx - w / 2, y);
   ctx.quadraticCurveTo(cx - w / 2, y + h * 1.4, cx, y + h * 1.6);
@@ -513,13 +546,11 @@ function drawBasket(ctx, cx, y, w, h) {
   ctx.fillStyle = grad;
   ctx.fill();
 
-  // rim
   ctx.beginPath();
   ctx.ellipse(cx, y, w / 2, 8, 0, 0, Math.PI * 2);
   ctx.fillStyle = "#ffd1dc";
   ctx.fill();
 
-  // weave lines
   ctx.strokeStyle = "rgba(255,255,255,0.4)";
   ctx.lineWidth = 2;
   for (let i = -2; i <= 2; i++) {
@@ -529,7 +560,6 @@ function drawBasket(ctx, cx, y, w, h) {
     ctx.stroke();
   }
 
-  // heart on basket
   drawLoveHeart(ctx, cx, y + h * 0.7, 10, "#fff0e8");
   ctx.restore();
 }
@@ -538,7 +568,7 @@ function spawnLoveHeart() {
   const size = 18 + Math.random() * 12;
   const x = 40 + Math.random() * (innerWidth - 80);
   const speed = 1.2 + Math.random() * 1.4;
-  const isBomb = Math.random() < 0.18;   // 18% are "dark" hearts that cost a life
+  const isBomb = Math.random() < 0.18;
 
   loveHearts.push({
     x,
@@ -558,7 +588,6 @@ function drawLoveHearts() {
     drawLoveHeart(loveCtx, h.x, h.y, h.size, h.color);
 
     if (h.isBomb) {
-      // little skull-ish dot to signal bomb
       loveCtx.fillStyle = "#ffd1dc";
       loveCtx.beginPath();
       loveCtx.arc(h.x - h.size * 0.2, h.y - h.size * 0.35, 2.2, 0, Math.PI * 2);
@@ -608,7 +637,6 @@ function loveLoop(now) {
 
   loveCtx.clearRect(0, 0, innerWidth, innerHeight);
 
-  // spawn
   loveSpawnTimer += dt;
   if (loveSpawnTimer > loveSpawnInterval) {
     loveSpawnTimer = 0;
@@ -616,7 +644,6 @@ function loveLoop(now) {
     loveSpawnInterval = Math.max(380, 750 - loveScore * 25);
   }
 
-  // update hearts
   const basketY = innerHeight - 110;
   for (let i = loveHearts.length - 1; i >= 0; i--) {
     const h = loveHearts[i];
@@ -625,7 +652,6 @@ function loveLoop(now) {
     h.phase += 0.03;
     h.x = h.baseX + Math.sin(h.phase) * 14;
 
-    // catch check
     const inBasketX = Math.abs(h.x - loveBasketX) < (loveBasketWidth / 2 + h.size * 0.3);
     const inBasketY = h.y > basketY - 10 && h.y < basketY + loveBasketHeight * 1.5;
 
@@ -652,17 +678,11 @@ function loveLoop(now) {
       continue;
     }
 
-    // missed
     if (h.y > innerHeight + 40) {
-      if (!h.isBomb) {
-        // missed a good heart — no life loss, just gone (keeps it friendly)
-        // but to add challenge, lose a life only for bombs caught.
-      }
       loveHearts.splice(i, 1);
     }
   }
 
-  // update particles
   for (let i = loveParticles.length - 1; i >= 0; i--) {
     const p = loveParticles[i];
     p.x += p.vx;
@@ -672,7 +692,6 @@ function loveLoop(now) {
     if (p.life <= 0) loveParticles.splice(i, 1);
   }
 
-  // draw everything
   drawLoveHearts();
   drawLoveParticles();
   drawBasket(loveCtx, loveBasketX, basketY, loveBasketWidth, loveBasketHeight);
@@ -688,7 +707,6 @@ function endLoveGame(won) {
     confettiBurst(120);
     $("loveResult").classList.add("show");
   } else {
-    // reset and let her try again
     $("loveHint").textContent = "Oops! Dark hearts se bacho — dobara try karo ❤️";
     setTimeout(() => startLoveGame(), 1200);
   }
@@ -717,7 +735,6 @@ function startLoveGame() {
   loveAnimationId = requestAnimationFrame(loveLoop);
 }
 
-/* Basket follows pointer / touch */
 function moveLoveBasket(clientX) {
   const rect = loveCanvas.getBoundingClientRect();
   const x = clientX - rect.left;
@@ -808,7 +825,7 @@ $("letterContinue").addEventListener("click", () => {
    CAKE DRAWING — REALISTIC 3-TIER CAKE
    ============================================ */
 const cakeCanvas = $("cakeCanvas");
-const cakeCtx = cakeCanvas.getContext("2d");
+const cakeCtx = cakeCanvas.getContext("2d", { alpha: true });
 
 let cakeCut = false;
 let cutting = false;
@@ -821,7 +838,6 @@ let sliceFallProgress = 0;
 let sliceFalling = false;
 let cakeLayout = null;
 
-/* ---- Layout ---- */
 function computeCakeLayout() {
   const cx = innerWidth / 2;
   const baseY = innerHeight * 0.68;
@@ -854,7 +870,6 @@ function resizeCake() {
   drawCake();
 }
 
-/* ---- Round rect helper ---- */
 function roundRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
   ctx.moveTo(x + r, y);
@@ -869,12 +884,10 @@ function roundRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-/* ---- Draw one tier with realistic icing ---- */
 function drawTier(ctx, cx, topY, width, height, bodyColor, topColor, dripColor) {
   const half = width / 2;
   const ry = Math.max(16, width * 0.15);
 
-  /* ---- shadow under tier ---- */
   ctx.save();
   ctx.beginPath();
   ctx.ellipse(cx, topY + height + 4, half * 1.02, ry * 0.9, 0, 0, Math.PI * 2);
@@ -882,7 +895,6 @@ function drawTier(ctx, cx, topY, width, height, bodyColor, topColor, dripColor) 
   ctx.fill();
   ctx.restore();
 
-  /* ---- tier body (front face, curved) ---- */
   ctx.save();
   ctx.beginPath();
   ctx.moveTo(cx - half, topY);
@@ -901,7 +913,6 @@ function drawTier(ctx, cx, topY, width, height, bodyColor, topColor, dripColor) 
   ctx.fillStyle = grad;
   ctx.fill();
 
-  /* vertical ridges (cake texture) */
   ctx.strokeStyle = "rgba(160, 60, 90, 0.12)";
   ctx.lineWidth = 1;
   const ridgeCount = 9;
@@ -913,7 +924,6 @@ function drawTier(ctx, cx, topY, width, height, bodyColor, topColor, dripColor) 
     ctx.stroke();
   }
 
-  /* top highlight on body */
   ctx.beginPath();
   ctx.ellipse(cx, topY + 6, half * 0.9, ry * 0.3, 0, 0, Math.PI * 2);
   ctx.fillStyle = "rgba(255,255,255,0.22)";
@@ -921,13 +931,11 @@ function drawTier(ctx, cx, topY, width, height, bodyColor, topColor, dripColor) 
 
   ctx.restore();
 
-  /* ---- top icing surface ---- */
   ctx.beginPath();
   ctx.ellipse(cx, topY, half, ry, 0, 0, Math.PI * 2);
   ctx.fillStyle = topColor;
   ctx.fill();
 
-  /* glossy highlight on top */
   ctx.beginPath();
   ctx.ellipse(cx - half * 0.28, topY - ry * 0.2, half * 0.42, ry * 0.38, -0.3, 0, Math.PI * 2);
   ctx.fillStyle = "rgba(255,255,255,0.55)";
@@ -938,7 +946,6 @@ function drawTier(ctx, cx, topY, width, height, bodyColor, topColor, dripColor) 
   ctx.fillStyle = "rgba(255,255,255,0.3)";
   ctx.fill();
 
-  /* ---- icing drips down the front ---- */
   ctx.save();
   ctx.beginPath();
   ctx.moveTo(cx - half, topY);
@@ -956,7 +963,6 @@ function drawTier(ctx, cx, topY, width, height, bodyColor, topColor, dripColor) 
   ctx.fillStyle = dripColor;
   ctx.fill();
 
-  /* drip highlights */
   dripHeights.forEach((d, i) => {
     if (i === 0) return;
     ctx.beginPath();
@@ -966,14 +972,12 @@ function drawTier(ctx, cx, topY, width, height, bodyColor, topColor, dripColor) 
   });
   ctx.restore();
 
-  /* ---- bottom rim shadow ---- */
   ctx.beginPath();
   ctx.ellipse(cx, topY + height, half, ry, 0, 0, Math.PI * 2);
   ctx.strokeStyle = "rgba(120,40,60,0.3)";
   ctx.lineWidth = 2;
   ctx.stroke();
 
-  /* ---- sprinkles on top ---- */
   ctx.save();
   const sprinkles = Math.floor(width / 30);
   for (let i = 0; i < sprinkles; i++) {
@@ -991,7 +995,6 @@ function drawTier(ctx, cx, topY, width, height, bodyColor, topColor, dripColor) 
   ctx.restore();
 }
 
-/* ---- Curved text on bottom tier ---- */
 function drawCurvedText(ctx, text, cx, y, maxWidth, fontSize) {
   ctx.save();
   ctx.font = `italic 700 ${fontSize}px 'Playfair Display', serif`;
@@ -1036,26 +1039,21 @@ function drawCurvedText(ctx, text, cx, y, maxWidth, fontSize) {
   ctx.restore();
 }
 
-/* ---- Candle with flame ---- */
 function drawCandle(ctx, x, y, lit) {
-  /* stick */
   ctx.fillStyle = "#fff4e0";
   roundRect(ctx, x - 6, y - 46, 12, 46, 4);
   ctx.fill();
 
-  /* stripes */
   ctx.fillStyle = "#ff8aa3";
   for (let i = 0; i < 4; i++) {
     ctx.fillRect(x - 6, y - 40 + i * 11, 12, 4);
   }
 
-  /* wax drip at top */
   ctx.beginPath();
   ctx.ellipse(x, y - 44, 6, 3, 0, 0, Math.PI * 2);
   ctx.fillStyle = "#fff4e0";
   ctx.fill();
 
-  /* wick */
   ctx.strokeStyle = "#4a2a2a";
   ctx.lineWidth = 2;
   ctx.beginPath();
@@ -1064,7 +1062,6 @@ function drawCandle(ctx, x, y, lit) {
   ctx.stroke();
 
   if (lit) {
-    /* glow */
     const g = ctx.createRadialGradient(x, y - 66, 2, x, y - 66, 28);
     g.addColorStop(0, "rgba(255,200,80,0.7)");
     g.addColorStop(1, "rgba(255,200,80,0)");
@@ -1073,7 +1070,6 @@ function drawCandle(ctx, x, y, lit) {
     ctx.arc(x, y - 66, 28, 0, Math.PI * 2);
     ctx.fill();
 
-    /* flame outer */
     ctx.beginPath();
     ctx.moveTo(x, y - 84);
     ctx.quadraticCurveTo(x + 10, y - 62, x, y - 52);
@@ -1081,7 +1077,6 @@ function drawCandle(ctx, x, y, lit) {
     ctx.fillStyle = "#ffb02e";
     ctx.fill();
 
-    /* flame mid */
     ctx.beginPath();
     ctx.moveTo(x, y - 76);
     ctx.quadraticCurveTo(x + 6, y - 62, x, y - 55);
@@ -1089,7 +1084,6 @@ function drawCandle(ctx, x, y, lit) {
     ctx.fillStyle = "#ffd166";
     ctx.fill();
 
-    /* flame inner */
     ctx.beginPath();
     ctx.moveTo(x, y - 68);
     ctx.quadraticCurveTo(x + 3, y - 60, x, y - 57);
@@ -1097,7 +1091,6 @@ function drawCandle(ctx, x, y, lit) {
     ctx.fillStyle = "#fff8c4";
     ctx.fill();
   } else {
-    /* smoke */
     ctx.strokeStyle = "rgba(180,180,180,0.5)";
     ctx.lineWidth = 2;
     ctx.beginPath();
@@ -1107,9 +1100,7 @@ function drawCandle(ctx, x, y, lit) {
   }
 }
 
-/* ---- Cherry decoration ---- */
 function drawCherry(ctx, x, y, r = 7) {
-  /* stem */
   ctx.strokeStyle = "#5a3a1a";
   ctx.lineWidth = 1.5;
   ctx.beginPath();
@@ -1117,7 +1108,6 @@ function drawCherry(ctx, x, y, r = 7) {
   ctx.quadraticCurveTo(x + 4, y - r - 8, x + 8, y - r - 10);
   ctx.stroke();
 
-  /* cherry */
   ctx.beginPath();
   ctx.arc(x, y, r, 0, Math.PI * 2);
   const grad = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, 1, x, y, r);
@@ -1127,42 +1117,35 @@ function drawCherry(ctx, x, y, r = 7) {
   ctx.fillStyle = grad;
   ctx.fill();
 
-  /* shine */
   ctx.beginPath();
   ctx.arc(x - r * 0.3, y - r * 0.3, r * 0.25, 0, Math.PI * 2);
   ctx.fillStyle = "rgba(255,255,255,0.8)";
   ctx.fill();
 }
 
-/* ---- Plate / stand ---- */
 function drawPlate(ctx, cx, y, width) {
   const w = width * 1.18;
 
-  /* plate shadow */
   ctx.beginPath();
   ctx.ellipse(cx, y + 16, w / 2, 20, 0, 0, Math.PI * 2);
   ctx.fillStyle = "rgba(60, 20, 35, 0.25)";
   ctx.fill();
 
-  /* plate base */
   ctx.beginPath();
   ctx.ellipse(cx, y + 10, w / 2, 18, 0, 0, Math.PI * 2);
   ctx.fillStyle = "#c99a5a";
   ctx.fill();
 
-  /* plate top */
   ctx.beginPath();
   ctx.ellipse(cx, y + 2, w / 2, 18, 0, 0, Math.PI * 2);
   ctx.fillStyle = "#f3d9a4";
   ctx.fill();
 
-  /* plate inner rim */
   ctx.beginPath();
   ctx.ellipse(cx, y + 2, w / 2 - 10, 14, 0, 0, Math.PI * 2);
   ctx.fillStyle = "#fff0d4";
   ctx.fill();
 
-  /* gold rim */
   ctx.beginPath();
   ctx.ellipse(cx, y + 2, w / 2 - 4, 16, 0, 0, Math.PI * 2);
   ctx.strokeStyle = "#d6b16f";
@@ -1170,7 +1153,6 @@ function drawPlate(ctx, cx, y, width) {
   ctx.stroke();
 }
 
-/* ---- Draw the cut slice (falling away) ---- */
 function drawCutSlice() {
   const L = cakeLayout;
   if (!L || cutPath.length < 2) return;
@@ -1179,17 +1161,14 @@ function drawCutSlice() {
   const end   = cutPath[cutPath.length - 1];
 
   const sliceMidX = (start.x + end.x) / 2;
-  const sliceWidth = Math.abs(end.x - start.x);
   const fall = sliceFallProgress;
 
-  /* wedge vertices */
   const topX = L.cx;
   const topY = L.topY - 5;
   const leftX = start.x;
   const rightX = end.x;
   const botY = L.baseY + 20;
 
-  /* slice rotates and falls */
   const fallOffsetY = fall * 220;
   const fallOffsetX = (sliceMidX - L.cx) * fall * 0.5;
   const fallRotate = fall * 0.6 * Math.sign(sliceMidX - L.cx || 1);
@@ -1198,14 +1177,12 @@ function drawCutSlice() {
   cakeCtx.save();
   cakeCtx.globalAlpha = Math.max(0, fallAlpha);
 
-  /* translate to slice center, rotate, translate back */
   const sliceCenterX = (leftX + rightX + topX) / 3;
   const sliceCenterY = (topY + botY) / 2;
   cakeCtx.translate(sliceCenterX + fallOffsetX, sliceCenterY + fallOffsetY);
   cakeCtx.rotate(fallRotate);
   cakeCtx.translate(-sliceCenterX, -sliceCenterY);
 
-  /* ---- slice body ---- */
   cakeCtx.beginPath();
   cakeCtx.moveTo(topX, topY);
   cakeCtx.lineTo(leftX, botY);
@@ -1219,7 +1196,6 @@ function drawCutSlice() {
   cakeCtx.fillStyle = sliceGrad;
   cakeCtx.fill();
 
-  /* inner cake layers (sponge lines) */
   cakeCtx.strokeStyle = "rgba(255, 240, 220, 0.7)";
   cakeCtx.lineWidth = 3;
   for (let i = 1; i <= 3; i++) {
@@ -1233,7 +1209,6 @@ function drawCutSlice() {
     cakeCtx.stroke();
   }
 
-  /* slice edges (cut lines) */
   cakeCtx.strokeStyle = "rgba(255, 230, 240, 0.95)";
   cakeCtx.lineWidth = 3;
   cakeCtx.beginPath();
@@ -1246,7 +1221,6 @@ function drawCutSlice() {
   cakeCtx.lineTo(rightX, botY);
   cakeCtx.stroke();
 
-  /* crumb particles flying off */
   if (fall > 0.1) {
     for (let i = 0; i < 8; i++) {
       const t = i / 8;
@@ -1262,20 +1236,16 @@ function drawCutSlice() {
   cakeCtx.restore();
 }
 
-/* ---- Main draw ---- */
 function drawCake() {
   if (!cakeLayout) computeCakeLayout();
   const L = cakeLayout;
 
   cakeCtx.clearRect(0, 0, innerWidth, innerHeight);
 
-  /* plate */
   drawPlate(cakeCtx, L.cx, L.baseY + 22, L.w1);
 
-  /* bottom tier */
   drawTier(cakeCtx, L.cx, L.botY, L.w1, L.h1, "#f2a9c0", "#fff5e8", "#fff5e8");
 
-  /* curved text */
   drawCurvedText(
     cakeCtx,
     "HAPPY BIRTHDAY MAFIA",
@@ -1285,7 +1255,6 @@ function drawCake() {
     Math.min(24, L.w1 * 0.08)
   );
 
-  /* decorative pearls on bottom tier */
   cakeCtx.fillStyle = "#fff9ec";
   for (let i = -3; i <= 3; i++) {
     cakeCtx.beginPath();
@@ -1296,10 +1265,8 @@ function drawCake() {
     cakeCtx.stroke();
   }
 
-  /* middle tier */
   drawTier(cakeCtx, L.cx, L.midY, L.w2, L.h2, "#e88aa6", "#fff5e8", "#ffe8d4");
 
-  /* pearls on middle tier */
   cakeCtx.fillStyle = "#ffd9e3";
   for (let i = -2; i <= 2; i++) {
     cakeCtx.beginPath();
@@ -1307,22 +1274,18 @@ function drawCake() {
     cakeCtx.fill();
   }
 
-  /* top tier */
   drawTier(cakeCtx, L.cx, L.topY, L.w3, L.h3, "#d96a8c", "#fff5e8", "#ffe8d4");
 
-  /* cherries on top tier */
   const cherrySpacing = L.w3 * 0.36;
   drawCherry(cakeCtx, L.cx - cherrySpacing, L.topY - 8, 7);
   drawCherry(cakeCtx, L.cx + cherrySpacing, L.topY - 8, 7);
 
-  /* candles */
   const candleY = L.topY;
   const candleSpacing = L.w3 * 0.32;
   drawCandle(cakeCtx, L.cx - candleSpacing, candleY, !cakeCut);
   drawCandle(cakeCtx, L.cx,                 candleY, !cakeCut);
   drawCandle(cakeCtx, L.cx + candleSpacing, candleY, !cakeCut);
 
-  /* cut slice (if cutting/cut) */
   if (sliceAnimating || cakeCut) {
     drawCutSlice();
   }
@@ -1379,9 +1342,7 @@ cakeCanvas.addEventListener("pointermove", event => {
   const dy = event.clientY - prev.y;
 
   if (Math.hypot(dx, dy) > 2) {
-    /* knife angle follows swipe */
     knifeAngle = Math.atan2(dy, dx) + Math.PI / 2;
-    /* tilt knife to look natural (blade into cake) */
     knifeAngle = knifeAngle * 0.5 - 0.55;
   }
 
@@ -1389,7 +1350,6 @@ cakeCanvas.addEventListener("pointermove", event => {
 
   placeKnife(event.clientX, event.clientY, knifeAngle);
 
-  /* live cut preview */
   if (cutPath.length > 2) {
     drawCake();
     cakeCtx.save();
@@ -1420,14 +1380,12 @@ cakeCanvas.addEventListener("pointerup", event => {
     return;
   }
 
-  /* ---- START CUT ANIMATION ---- */
   sliceAnimating = true;
   sliceProgress = 0;
   sliceFallProgress = 0;
 
   $("cakeInstruction").textContent = "Cake cut ho raha hai... 🔪";
 
-  /* knife slides away */
   const finalX = event.clientX;
   const finalY = event.clientY;
   const fadeKnife = () => {
@@ -1447,7 +1405,6 @@ cakeCanvas.addEventListener("pointerup", event => {
   };
   requestAnimationFrame(fadeKnife);
 
-  /* animate cut reveal + slice fall */
   const startTime = performance.now();
   const cutDuration = 500;
   const fallDuration = 900;
@@ -1456,14 +1413,12 @@ cakeCanvas.addEventListener("pointerup", event => {
     const elapsed = now - startTime;
 
     if (elapsed < cutDuration) {
-      /* phase 1: cut line appears */
       const t = elapsed / cutDuration;
       sliceProgress = 1 - Math.pow(1 - t, 3);
     } else if (elapsed < cutDuration + fallDuration) {
-      /* phase 2: slice falls */
       sliceProgress = 1;
       const t = (elapsed - cutDuration) / fallDuration;
-      sliceFallProgress = t * t;  /* accelerate fall */
+      sliceFallProgress = t * t;
       sliceFalling = true;
     } else {
       sliceProgress = 1;
@@ -1550,6 +1505,7 @@ window.addEventListener("resize", () => {
   }
 });
 
+/* INIT */
 resizeParticles();
 resizeBalloons();
 animateParticles();
