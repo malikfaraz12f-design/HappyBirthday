@@ -11,6 +11,7 @@
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
 }
 
 html { scroll-behavior: smooth; }
@@ -22,6 +23,7 @@ body {
   background: #160914;
   color: var(--black);
   font-family: 'Poppins', sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
 button {
@@ -48,6 +50,7 @@ canvas {
   inset: 0;
   width: 100%;
   height: 100%;
+  display: block;
 }
 
 #particles {
@@ -107,7 +110,6 @@ canvas {
   margin-top: 15px;
 }
 
-/* BALLOON PAGE: RED THEME */
 body:has(#main.show) {
   background: radial-gradient(ellipse at 50% 45%, #a20b42, #65051f 65%, #26000d);
 }
@@ -213,13 +215,8 @@ body:has(#main.show) {
   line-height: 1.8;
 }
 
-/* ============================================
-   MEMORY MATCH GAME
-   ============================================ */
+/* MEMORY MATCH */
 #memoryScreen {
-  background:
-    radial-gradient(circle at 20% 20%, #ffe2ec, transparent 45%),
-    linear-gradient(145deg, #ffc8dc, #ee94b4);
   padding: 20px 15px;
   overflow-y: auto;
   justify-content: flex-start;
@@ -256,7 +253,6 @@ body:has(#main.show) {
   aspect-ratio: 1;
   perspective: 800px;
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
 }
 
 .memory-card-inner {
@@ -287,10 +283,6 @@ body:has(#main.show) {
 
 .memory-card-front {
   background: linear-gradient(145deg, #a20b42, #65051f);
-  color: #fff0e0;
-  font-family: 'Playfair Display', serif;
-  font-size: clamp(22px, 5vw, 32px);
-  font-style: italic;
   border: 2px solid #ffd1dc;
 }
 
@@ -375,13 +367,8 @@ body:has(#main.show) {
   margin-top: 15px;
 }
 
-/* ============================================
-   LOVE CATCHER GAME
-   ============================================ */
+/* LOVE CATCHER */
 #loveScreen {
-  background:
-    radial-gradient(circle at 20% 20%, #ffe2ec, transparent 45%),
-    linear-gradient(145deg, #ffc8dc, #ee94b4);
   padding: 0;
   overflow: hidden;
   justify-content: flex-start;
@@ -825,7 +812,7 @@ body:has(#main.show) {
   margin-top: 15px;
 }
 
-/* ENDING LETTER ONLY */
+/* ENDING */
 .ending-wrap {
   width: min(100%, 470px);
   margin: auto;
