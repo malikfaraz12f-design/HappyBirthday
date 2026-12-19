@@ -9,40 +9,42 @@ const music = $("bgMusic");
 let musicStarted = false;
 
 function startMusic() {
-  if (musicStarted) return;
-  if (!music) return;
+  if (musicStarted || !music) return;
 
   music.volume = 0.35;
 
-  const playPromise = music.play();
+  const tryPlay = music.play();
 
-  if (playPromise !== undefined) {
-    playPromise
+  if (tryPlay !== undefined) {
+    tryPlay
       .then(() => {
         musicStarted = true;
+        console.log("🎵 Music started");
       })
-      .catch(() => {
+      .catch(err => {
+        console.log("⚠️ Music blocked:", err.message);
         musicStarted = false;
-        // retry on next tap
-        document.addEventListener("pointerdown", startMusic, { once: true });
-        document.addEventListener("touchstart", startMusic, { once: true, passive: true });
       });
   } else {
     musicStarted = true;
   }
 }
 
-document.addEventListener("pointerdown", startMusic, { once: true });
-document.addEventListener("touchstart", startMusic, { once: true, passive: true });
-document.addEventListener("click", startMusic, { once: true });
+function musicAttempt() {
+  if (musicStarted) return;
+  startMusic();
+}
+
+document.addEventListener("pointerdown", musicAttempt);
+document.addEventListener("touchstart", musicAttempt, { passive: true });
+document.addEventListener("click", musicAttempt);
 
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden && !musicStarted && music && music.paused) {
+  if (!document.hidden && !musicStarted) {
     startMusic();
   }
 });
 
-/* Also try to preload music */
 if (music) {
   music.load();
 }
@@ -131,7 +133,6 @@ function resizeParticles() {
 function animateParticles() {
   particleFrame++;
 
-  /* draw every 2nd frame for smoothness */
   if (particleFrame % 2 === 0) {
     particleCtx.clearRect(0, 0, innerWidth, innerHeight);
 
@@ -204,7 +205,7 @@ function fireworks() {
 }
 
 /* ============================================
-   BALLOON GAME — OPTIMIZED FOR MOBILE
+   BALLOON GAME — OPTIMIZED
    ============================================ */
 const balloonCanvas = $("balloonCanvas");
 const balloonCtx = balloonCanvas.getContext("2d", { alpha: true });
@@ -250,19 +251,16 @@ function drawBalloon(b) {
 
   const r = b.radius;
 
-  /* body */
   balloonCtx.beginPath();
   balloonCtx.ellipse(b.x, b.y, r * 0.78, r, 0, 0, Math.PI * 2);
   balloonCtx.fillStyle = b.color;
   balloonCtx.fill();
 
-  /* highlight */
   balloonCtx.beginPath();
   balloonCtx.ellipse(b.x - r * 0.25, b.y - r * 0.3, r * 0.13, r * 0.27, -0.5, 0, Math.PI * 2);
   balloonCtx.fillStyle = "rgba(255,255,255,0.55)";
   balloonCtx.fill();
 
-  /* knot */
   balloonCtx.beginPath();
   balloonCtx.moveTo(b.x - 5, b.y + r * 0.9);
   balloonCtx.lineTo(b.x, b.y + r * 1.12);
@@ -270,7 +268,6 @@ function drawBalloon(b) {
   balloonCtx.fillStyle = b.color;
   balloonCtx.fill();
 
-  /* string */
   balloonCtx.beginPath();
   balloonCtx.moveTo(b.x, b.y + r * 1.1);
   balloonCtx.quadraticCurveTo(b.x + 10, b.y + r * 1.5, b.x, b.y + r * 2.1);
@@ -290,7 +287,6 @@ function animateBalloons() {
   if (gameStarted) {
     balloonFrame++;
 
-    /* update every 2nd frame — mobile pe smooth */
     if (balloonFrame % 2 === 0) {
       for (let i = 0; i < balloons.length; i++) {
         const b = balloons[i];
@@ -389,7 +385,7 @@ const countdown = setInterval(() => {
 }, 1000);
 
 /* ============================================
-   MEMORY MATCH GAME
+   MEMORY MATCH
    ============================================ */
 const memoryIcons = ["💗", "🎂", "🎈", "🌷", "✨", "🎁"];
 let memoryDeck = [];
@@ -488,7 +484,7 @@ function flipCard(card) {
 }
 
 /* ============================================
-   LOVE CATCHER GAME
+   LOVE CATCHER
    ============================================ */
 const loveCanvas = $("loveCanvas");
 const loveCtx = loveCanvas.getContext("2d", { alpha: true });
@@ -775,7 +771,6 @@ $("envelope").addEventListener("click", () => {
   }, 850);
 });
 
-/* LETTER TYPING */
 function typeText(element, text, signature, button) {
   element.textContent = "";
   signature.style.display = "none";
@@ -801,7 +796,7 @@ function typeText(element, text, signature, button) {
   typeNext();
 }
 
-/* NAVIGATION BUTTONS */
+/* NAVIGATION */
 $("continue").addEventListener("click", () => {
   showScreen("memoryScreen");
   startMemoryGame();
@@ -822,7 +817,7 @@ $("letterContinue").addEventListener("click", () => {
 });
 
 /* ============================================
-   CAKE DRAWING — REALISTIC 3-TIER CAKE
+   CAKE
    ============================================ */
 const cakeCanvas = $("cakeCanvas");
 const cakeCtx = cakeCanvas.getContext("2d", { alpha: true });
@@ -1291,9 +1286,6 @@ function drawCake() {
   }
 }
 
-/* ============================================
-   CAKE CUTTING — SWIPE PHYSICS
-   ============================================ */
 function startCake() {
   cakeCut = false;
   cutting = false;
@@ -1505,7 +1497,6 @@ window.addEventListener("resize", () => {
   }
 });
 
-/* INIT */
 resizeParticles();
 resizeBalloons();
 animateParticles();
