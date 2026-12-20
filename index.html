@@ -17,20 +17,47 @@
 
 <canvas id="particles"></canvas>
 
-<section class="screen" id="intro">
+<!-- QR SCANNER SCREEN -->
+<section class="screen" id="qrScreen">
+  <div class="qr-heading">
+    <div class="eyebrow">A SECRET MESSAGE</div>
+    <h2>Scan to Unlock ❤️</h2>
+    <p>Mafia, apna surprise unlock karo</p>
+  </div>
+  <div class="qr-box" id="qrBox">
+    <div class="qr-corner tl"></div>
+    <div class="qr-corner tr"></div>
+    <div class="qr-corner bl"></div>
+    <div class="qr-corner br"></div>
+    <canvas id="qrCanvas" width="300" height="300"></canvas>
+    <div class="qr-line" id="qrLine"></div>
+  </div>
+  <div class="qr-status" id="qrStatus">TAP TO SCAN ❤️</div>
+  <div class="qr-progress">
+    <div class="qr-progress-bar" id="qrBar"></div>
+  </div>
+  <button id="qrScanBtn">SCAN ❤️</button>
+  <div class="qr-success" id="qrSuccess">
+    <div class="big">❤️</div>
+    <h2>UNLOCKED!</h2>
+    <p>Welcome to your surprise, Mafia ❤️</p>
+  </div>
+</section>
+
+<!-- INTRO -->
+<section class="screen hidden" id="intro">
   <div class="eyebrow">A SPECIAL MOMENT</div>
   <div id="number">3</div>
   <div class="eyebrow">SOMETHING BEAUTIFUL IS WAITING</div>
   <div id="wait">Piyari Mafia, thora wait karo... ❤️</div>
 </section>
 
+<!-- BALLOON GAME -->
 <header id="main">
   <h1>Madam G ❤️</h1>
   <p>IN MAIN 12 BALLOONS KO POP KARO 🎈</p>
 </header>
-
 <canvas id="balloonCanvas"></canvas>
-
 <div id="progress">
   <div id="counter">0 / 12 COMPLETED</div>
   <div class="track"><div id="bar"></div></div>
@@ -44,47 +71,42 @@
   <button id="continue">CONTINUE ✨</button>
 </section>
 
-<!-- MEMORY MATCH GAME -->
-<section class="screen hidden" id="memoryScreen">
-  <div class="memory-heading">
-    <h2>Ab ek chota sa test! 🧠</h2>
-    <p>Mafia, ye memory game complete karo ❤️</p>
+<!-- ============================================
+     SLINGSHOT & HEART TREE ANIMATION (NEW!)
+     ============================================ -->
+<section class="screen hidden" id="slingshotScreen">
+  
+  <!-- Phase 1: Slingshot -->
+  <div id="slingshotPhase" class="slingshot-phase">
+    <div class="sling-top-text">a little something for you</div>
+    
+    <div class="sling-heart-container">
+      <div class="sling-target-heart" id="targetHeart">❤️</div>
+      <div class="sling-glow"></div>
+    </div>
+
+    <!-- Slingshot -->
+    <div class="slingshot-area">
+      <div class="sling-base">🌿</div>
+      <div class="sling-arrow" id="slingArrow">➶</div>
+    </div>
+
+    <div class="sling-instruction" id="slingInstruction">PULL & RELEASE ❤️</div>
   </div>
 
-  <div id="memoryGrid"></div>
-
-  <div id="memoryStatus">0 / 6 MATCHED</div>
-  <div id="memoryHint">Cards ko click karke jodi milao ✨</div>
-
-  <div id="memoryResult">
-    <div class="big">🎉💗🎉</div>
-    <h2>Mashallah!</h2>
-    <p>Aapne sab jodi mila li! ❤️<br>Ab aagay chalo...</p>
-    <button id="memoryContinue">CONTINUE ✨</button>
-  </div>
-</section>
-
-<!-- LOVE CATCHER GAME -->
-<section class="screen hidden" id="loveScreen">
-  <div class="love-heading">
-    <h2>Ab pyaar ka khel! 💗</h2>
-    <p>Mafia, dil pakdo aur hearts catch karo ❤️</p>
+  <!-- Phase 2: Pink Transition -->
+  <div id="transitionPhase" class="transition-phase hidden">
+    <h1 class="happy-birthday-text">Happy Birthday</h1>
   </div>
 
-  <canvas id="loveCanvas"></canvas>
-
-  <div id="loveHud">
-    <div id="loveScore">0 / 15 HEARTS</div>
-    <div id="loveLives">❤️❤️❤️</div>
-  </div>
-
-  <div id="loveHint">Hearts ko basket se pakdo ✨</div>
-
-  <div id="loveResult">
-    <div class="big">💗🎉💗</div>
-    <h2>Mashallah!</h2>
-    <p>Aapne sab hearts catch kar liye! ❤️<br>Ab aagay chalo...</p>
-    <button id="loveContinue">CONTINUE ✨</button>
+  <!-- Phase 3: Tree -->
+  <div id="treePhase" class="tree-phase hidden">
+    <div class="tree-text-left">
+      <h2>Happy</h2>
+      <h1>Birthday</h1>
+      <p>Mafia ❤️</p>
+    </div>
+    <canvas id="treeCanvas"></canvas>
   </div>
 </section>
 
@@ -93,7 +115,6 @@
   <div class="letter-wrap">
     <div class="letter-title">A LITTLE LETTER FOR YOU</div>
     <div class="letter-subtitle">Something from my heart...</div>
-
     <div class="envelope-scene">
       <div class="envelope" id="envelope">
         <div class="envelope-back"></div>
@@ -106,11 +127,7 @@
         <div class="envelope-seal">♥</div>
       </div>
     </div>
-
-    <p class="envelope-hint" id="envelopeHint">
-      Madam G, apna letter open karo 💌
-    </p>
-
+    <p class="envelope-hint" id="envelopeHint">Madam G, apna letter open karo 💌</p>
     <article class="letter-paper" id="letterPaper">
       <div class="letter-topline">A LITTLE NOTE FROM FARAZ</div>
       <div class="letter-flower">🌷</div>
@@ -132,14 +149,11 @@
     <h2>Ab cake ki bari! 🎂</h2>
     <p>Meri jaan, is cake ko katooooo! ❤️</p>
   </div>
-
   <canvas id="cakeCanvas"></canvas>
   <div id="knife">🔪</div>
-
   <div class="cake-instruction" id="cakeInstruction">
     Cake par finger rakho aur doosri side tak swipe karo ✨
   </div>
-
   <div id="cakeResult">
     <div class="big">🎉🎂🎉</div>
     <h2>HAPPY BIRTHDAY MAFIA!</h2>
@@ -155,10 +169,8 @@
     <div class="symbol">💗</div>
     <h2>One Last Letter...</h2>
     <p class="ending-subtitle">Bas ek aakhri baat, meri Mafia ❤️</p>
-
     <div class="ending-letter-area">
       <div class="letter-title">OPEN YOUR LAST SURPRISE</div>
-
       <div class="envelope-scene">
         <div class="envelope" id="endingEnvelope">
           <div class="envelope-back"></div>
@@ -171,11 +183,9 @@
           <div class="envelope-seal">♥</div>
         </div>
       </div>
-
       <p class="envelope-hint" id="endingEnvelopeHint">
         Madam G, ye aakhri letter bhi kholo 💌
       </p>
-
       <article class="letter-paper" id="endingLetterPaper">
         <div class="letter-topline">A MESSAGE FROM THE HEART</div>
         <div class="letter-flower">❤️</div>
